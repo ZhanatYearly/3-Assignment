@@ -9,6 +9,5 @@ public class SavingsAccount extends Account {
         if (amount > 0 && amount <= balance) {
             balance -= amount;
         }
-
     }
 }
