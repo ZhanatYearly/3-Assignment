@@ -5,6 +5,7 @@ import java.util.Objects;
 public class Customer extends Person {
     private String address;
 
+
     public Customer(int id, String name, String address) {
         super(id, name);
         this.address = address;
