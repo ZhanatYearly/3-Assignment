@@ -1,49 +1,46 @@
 import org.example.Account;
 import org.example.Bank;
-import org.example.Customer;
-
+import org.example.DBConnection;
+import java.sql.Connection;
 import java.sql.*;
 import java.util.List;
 import java.util.Scanner;
-import java.util.Set;
+
 
 public class Main {
     public static void main(String[] args) throws ClassNotFoundException, SQLException {
-
-        Class.forName("org.postgresql.Driver");
-
-        Connection conn = DriverManager.getConnection(
-                "jdbc:postgresql://localhost:5432/BankingSystem",
-                "postgres",
-                "123456"
-        );
-
-        String id1 = "100";
-        String name1 = "oLEG";
-        String id2 = "99";
-        String id3 = "101";
-        String name3 = "sULTIK";
-
-
+        Connection conn = DBConnection.getConnection();
         Statement stmt = conn.createStatement();
+/*
+        String sql = "INSERT INTO customers VALUES (?, ?, ?)";
+        PreparedStatement ps1 = conn.prepareStatement(sql);
+        ps1.setInt(1, 101);
+        ps1.setString(2, "Uali Kylyshbek");
+        ps1.setString(3, "Astana");
+        ps1.executeUpdate();
 
-        String q1 = "UPDATE person SET name = '"+name1+"' WHERE id = '"+id1+"' ";
-        int x1 = stmt.executeUpdate(q1);
+        String sql1 = "UPDATE customers SET address=? WHERE id=?";
+        PreparedStatement ps2 = conn.prepareStatement(sql1);
+        ps2.setString(1, "Almaty");
+        ps2.setInt(2, 1);
+        ps2.executeUpdate();
 
-        String q2 = "DELETE FROM person WHERE id = '" +id2+"' ";
-        int x2 = stmt.executeUpdate(q2);
+        String sql2 = "DELETE FROM customers WHERE id=?";
+        PreparedStatement ps3 = conn.prepareStatement(sql2);
+        ps3.setInt(1, 1);
+        ps3.executeUpdate();
 
-        String q3 = "INSERT INTO person VALUES('"+id3+"', '" +name3+"' ";
-        int x3 = stmt.executeUpdate(q3);
-
-        ResultSet rs = stmt.executeQuery("SELECT * FROM person");
+        String sql = """
+                ALTER TABLE customers
+                ADD COLUMN age INT
+                """;
+        stmt.executeUpdate(sql);
+*/
+        String sql3 = "SELECT * FROM customers";
+        ResultSet rs = stmt.executeQuery(sql3);
         while (rs.next()) {
-            int id = rs.getInt("id");
-            String name = rs.getString("name");
-            System.out.println(id + ": " + name);
+            System.out.println(rs.getInt("id")+":"+rs.getString("name")+'-'+ rs.getInt("age"));
         }
-        rs.close();
-        conn.close();
     }
 }
 
