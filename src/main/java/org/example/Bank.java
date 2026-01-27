@@ -7,10 +7,22 @@ import java.util.List;
 public class Bank {
     private String name;
     private List<Account> accounts = new ArrayList<>();
+    private List<Customer> customers = new ArrayList<>();
     private int nextAccountNumber = 1;
 
     public Bank(String name) {
         this.name = name;
+    }
+
+    public void addCustomer(Customer customer) {
+        customers.add(customer);
+    }
+
+    public Customer findCustomerById(int id) {
+        for (Customer c : customers) {
+            if (c.getId() == id) return c;
+        }
+        return null;
     }
 
     public Account openAccount(Customer customer, double initialDeposit) {
@@ -22,19 +34,9 @@ public class Bank {
 
     public Account findAccount(String number) {
         for (Account acc : accounts) {
-            if (acc.getAccountNumber().equals(number)) {
-                return acc;
-            }
+            if (acc.getAccountNumber().equals(number)) return acc;
         }
         return null;
-    }
-
-    public List<Account> filterByBalance(double min) {
-        List<Account> result = new ArrayList<>();
-        for (Account acc : accounts) {
-            if (acc.getBalance() >= min) result.add(acc);
-        }
-        return result;
     }
 
     public void sortByBalance() {

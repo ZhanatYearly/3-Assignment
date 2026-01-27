@@ -1,46 +1,102 @@
-import org.example.Account;
-import org.example.Bank;
-import org.example.DBConnection;
-import java.sql.Connection;
-import java.sql.*;
-import java.util.List;
+package org.example;
+
 import java.util.Scanner;
 
+import org.example.*;
+import org.example.CustomerDAO;
 
 public class Main {
-    public static void main(String[] args) throws ClassNotFoundException, SQLException {
-        Connection conn = DBConnection.getConnection();
-        Statement stmt = conn.createStatement();
-/*
-        String sql = "INSERT INTO customers VALUES (?, ?, ?)";
-        PreparedStatement ps1 = conn.prepareStatement(sql);
-        ps1.setInt(1, 101);
-        ps1.setString(2, "Uali Kylyshbek");
-        ps1.setString(3, "Astana");
-        ps1.executeUpdate();
+    public static void main(String[] args) {
 
-        String sql1 = "UPDATE customers SET address=? WHERE id=?";
-        PreparedStatement ps2 = conn.prepareStatement(sql1);
-        ps2.setString(1, "Almaty");
-        ps2.setInt(2, 1);
-        ps2.executeUpdate();
+        Scanner scanner = new Scanner(System.in);
+        Bank bank = new Bank("My Bank");
 
-        String sql2 = "DELETE FROM customers WHERE id=?";
-        PreparedStatement ps3 = conn.prepareStatement(sql2);
-        ps3.setInt(1, 1);
-        ps3.executeUpdate();
+        CustomerDAO customerDAO = new CustomerDAO();
+        AccountDAO accountDAO = new AccountDAO();
 
-        String sql = """
-                ALTER TABLE customers
-                ADD COLUMN age INT
-                """;
-        stmt.executeUpdate(sql);
-*/
-        String sql3 = "SELECT * FROM customers";
-        ResultSet rs = stmt.executeQuery(sql3);
-        while (rs.next()) {
-            System.out.println(rs.getInt("id")+":"+rs.getString("name")+'-'+ rs.getInt("age"));
-        }
+        int choice;
+
+        do {
+            System.out.println("\n1. Add customer");
+            System.out.println("2. Open account");
+            System.out.println("3. Deposit");
+            System.out.println("4. Update customer address");
+            System.out.println("0. Exit");
+
+            choice = scanner.nextInt();
+
+            switch (choice) {
+
+                case 1 -> {
+                    System.out.print("ID: ");
+                    int id = scanner.nextInt();
+                    scanner.nextLine();
+
+                    System.out.print("Name: ");
+                    String name = scanner.nextLine();
+
+                    System.out.print("Address: ");
+                    String address = scanner.nextLine();
+
+                    Customer c = new Customer(id, name, address);
+
+                    bank.addCustomer(c);     // память
+                    customerDAO.save(c);     // БД
+
+                    System.out.println("Customer added");
+                }
+
+                case 2 -> {
+                    System.out.print("Customer ID: ");
+                    int id = scanner.nextInt();
+
+                    System.out.print("Initial deposit: ");
+                    double dep = scanner.nextDouble();
+
+                    Customer c = bank.findCustomerById(id);
+                    if (c != null) {
+                        Account acc = bank.openAccount(c, dep);
+                        accountDAO.save(acc);   // БД
+                        System.out.println("Account opened");
+                    } else {
+                        System.out.println("Customer not found");
+                    }
+                }
+
+                case 3 -> {
+                    System.out.print("Account number: ");
+                    String num = scanner.next();
+
+                    System.out.print("Amount: ");
+                    double amt = scanner.nextDouble();
+
+                    Account acc = bank.findAccount(num);
+                    if (acc != null) {
+                        acc.deposit(amt);                        // память
+                        accountDAO.updateBalance(num, acc.getBalance()); // БД
+                        System.out.println("Deposit successful");
+                    }
+                }
+
+                case 4 -> {
+                    System.out.print("Customer ID: ");
+                    int id = scanner.nextInt();
+                    scanner.nextLine();
+
+                    System.out.print("New address: ");
+                    String addr = scanner.nextLine();
+
+                    Customer c = bank.findCustomerById(id);
+                    if (c != null) {
+                        c.updateAddress(addr);           // память
+                        customerDAO.updateAddress(id, addr); // БД
+                        System.out.println("Address updated");
+                    }
+                }
+            }
+
+        } while (choice != 0);
+
+        scanner.close();
     }
 }
-
